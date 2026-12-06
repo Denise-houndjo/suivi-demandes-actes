@@ -67,4 +67,62 @@ class DemandeController extends Controller
         'demandes' => $demandes
     ], 200);
 }
+
+public function updateStatut(Request $request, $id)
+{
+    // 1. Rechercher la demande
+    $demande = Demande::find($id);
+
+    if (!$demande) {
+        return response()->json([
+            'message' => 'Demande introuvable.'
+        ], 404);
+    }
+
+    // 2. Vérifier si la demande est déjà terminée
+    if (in_array($demande->statut, ['validee', 'rejetee'])) {
+        return response()->json([
+            'message' => 'Cette demande est déjà terminée. Modification impossible.'
+        ], 403);
+    }
+
+    // 3. Valider les nouvelles informations
+    $validated = $request->validate([
+        'statut' => [
+            'required',
+            Rule::in(['en_traitement', 'validee', 'rejetee'])
+        ],
+        'motif_rejet' => [
+            'required_if:statut,rejetee',
+            'nullable',
+            'string'
+        ]
+    ]);
+
+    // 4. Vérifier les transitions autorisées
+    if (
+        ($demande->statut === 'deposee' && $validated['statut'] !== 'en_traitement') ||
+        ($demande->statut === 'en_traitement' && !in_array($validated['statut'], ['validee', 'rejetee']))
+    ) {
+        return response()->json([
+            'message' => 'Transition de statut non autorisée.'
+        ], 422);
+    }
+
+    // 5. Mettre à jour la demande
+    $demande->statut = $validated['statut'];
+
+    if ($validated['statut'] === 'rejetee') {
+        $demande->motif_rejet = $validated['motif_rejet'];
+    }
+
+    $demande->save();
+
+    // 6. Retourner le résultat
+    return response()->json([
+        'message' => 'Statut de la demande mis à jour avec succès.',
+        'demande' => $demande
+    ], 200);
+}
+
 }
