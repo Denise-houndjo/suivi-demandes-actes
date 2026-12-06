@@ -143,4 +143,38 @@ public function show($id)
     ], 200);
 }
 
+
+public function annuler($id)
+{
+    // 1. Rechercher la demande
+    $demande = Demande::find($id);
+
+    // 2. Vérifier si la demande existe
+    if (!$demande) {
+        return response()->json([
+            'message' => 'Demande introuvable.'
+        ], 404);
+    }
+
+    // 3. Vérifier si la demande peut être annulée
+    if ($demande->statut !== 'deposee') {
+        return response()->json([
+            'message' => 'Cette demande ne peut plus être annulée.'
+        ], 403);
+    }
+
+    // 4. Modifier le statut
+    $demande->statut = 'annulee';
+
+    // 5. Enregistrer la modification
+    $demande->save();
+
+    // 6. Retourner le résultat
+    return response()->json([
+        'message' => 'Demande annulée avec succès.',
+        'demande' => $demande
+    ], 200);
+}
+
+
 }
