@@ -1,66 +1,166 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API de suivi des demandes d'actes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Présentation du projet
 
-## About Laravel
+Le projet **Suivi des demandes d'actes** consiste à concevoir et développer une API REST permettant aux usagers d'effectuer des demandes d'actes administratifs et de suivre leur évolution.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+L'application prévoit deux types d'utilisateurs :
+- **Usager :** peut créer une demande et consulter ses propres demandes.
+- **Administrateur :** peut consulter et traiter les demandes, ainsi que gérer les utilisateurs.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. Technologies utilisées
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP 8.2**
+- **Laravel 12**
+- **MySQL**
+- **Laravel Sanctum** pour l'authentification par jetons API.
+- **Git et GitHub** pour la gestion des versions du projet.
 
-## Learning Laravel
+## 3. Fonctionnalités développées
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+# Gestion des demandes
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- Enregistrement d'une demande d'acte.
+- Validation des données envoyées.
+- Consultation des demandes.
+- Filtrage des demandes par statut.
+- Modification du statut d'une demande.
+- Gestion des motifs de rejet.
+- Vérification des transitions autorisées entre les statuts.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Gestion des utilisateurs et authentification
 
-## Laravel Sponsors
+- Création d'un compte utilisateur.
+- Connexion d'un utilisateur.
+- Déconnexion avec révocation du jeton d'accès.
+- Attribution automatique du rôle `usager` à l'inscription.
+- Installation et configuration de Laravel Sanctum.
+- Préparation de la gestion du NPI et de l'association entre les demandes et leurs propriétaires.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 4. Types d'actes pris en charge
 
-### Premium Partners
+L'API prend actuellement en charge trois types de demandes :
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+- Acte de naissance (`acte_naissance`)
+- Casier judiciaire (`casier_judiciaire`)
+- Certificat de résidence (`certificat_residence`)
 
-## Contributing
+## 5. Gestion des statuts
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Une demande peut évoluer selon les statuts suivants :
 
-## Code of Conduct
+| Statut | Description |
+|---|---|
+| `deposee` | Demande enregistrée |
+| `en_traitement` | Demande en cours de traitement |
+| `validee` | Demande acceptée |
+| `rejetee` | Demande rejetée |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Les transitions sont contrôlées afin d'éviter les modifications incohérentes.
 
-## Security Vulnerabilities
+## 6. Principales routes API développées
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Méthode HTTP | Route | Fonction |
+|---|---|---|
+| POST | `/api/register` | Inscription |
+| POST | `/api/login` | Connexion |
+| POST | `/api/logout` | Déconnexion |
+| POST | `/api/demandes` | Enregistrement d'une demande |
+| GET | `/api/demandes` | Consultation et filtrage |
+| PATCH | `/api/demandes/{id}/statut` | Modification du statut |
 
-## License
+**Remarque :** la sécurisation complète des routes et le contrôle des accès selon les rôles restent à finaliser.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 7. Base de données
+
+La base de données utilisée est `suivi_demandes_actes`.
+
+Les principales tables concernées sont :
+
+- `users` : informations des utilisateurs, rôle et NPI.
+- `demandes` : informations relatives aux demandes d'actes.
+- `personal_access_tokens` : jetons d'authentification générés par Sanctum.
+
+Des migrations ont été créées pour faire évoluer progressivement la structure de la base de données.
+
+## 8. Tests réalisés
+
+Les tests ont été effectués avec PowerShell à l'aide de `Invoke-RestMethod`.
+
+Les fonctionnalités déjà testées comprennent notamment :
+- L'enregistrement d'une demande.
+- La validation des champs obligatoires.
+- Le rejet des données invalides.
+- La consultation et le filtrage des demandes.
+- La modification du statut.
+- L'inscription d'un utilisateur.
+- La connexion et la déconnexion.
+
+## 9. Prochaines étapes
+
+Les prochaines étapes du développement sont :
+
+1. Finaliser l'intégration du NPI lors de l'inscription.
+2. Associer chaque demande à l'utilisateur connecté.
+3. Sécuriser les routes avec Laravel Sanctum.
+4. Limiter chaque usager à la consultation de ses propres demandes.
+5. Réserver le traitement des demandes à l'administrateur.
+6. Mettre en place la gestion des utilisateurs par l'administrateur.
+7. Effectuer les tests de sécurité et les tests fonctionnels complémentaires.
+
+# 10. Installation du projet
+
+# Prérequis
+
+- PHP 8.2 ou supérieur
+- Composer
+- MySQL
+- Git
+
+# Cloner le dépôt
+
+```bash
+git clone https://github.com/Denise-houndjo/suivi-demandes-actes.git
+```
+
+# Accéder au projet
+
+```bash
+cd suivi-demandes-actes
+```
+
+# Installer les dépendances
+
+```bash
+composer install
+```
+
+# Configurer l'environnement
+
+Copier le fichier `.env.example` vers `.env`, puis configurer les paramètres de connexion à la base de données.
+
+# Générer la clé de l'application
+
+```bash
+php artisan key:generate
+```
+
+# Exécuter les migrations
+
+```bash
+php artisan migrate
+```
+
+# Démarrer le serveur
+
+```bash
+php artisan serve
+
+
+L'API sera accessible à l'adresse :
+
+http://127.0.0.1:8000
+
+
+
+Projet en cours de développement.
