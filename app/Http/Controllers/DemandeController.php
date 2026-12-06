@@ -36,4 +36,35 @@ class DemandeController extends Controller
             'demande' => $demande
         ], 201);
     }
+
+    public function index(Request $request)
+{
+    $validated = $request->validate([
+        'npi' => ['required', 'digits:10'],
+        'statut' => [
+            'nullable',
+            Rule::in([
+                'deposee',
+                'en_traitement',
+                'validee',
+                'rejetee'
+            ])
+        ],
+    ]);
+
+    $demandes = Demande::where('npi', $validated['npi'])
+        ->when(
+            isset($validated['statut']),
+            function ($query) use ($validated) {
+                $query->where('statut', $validated['statut']);
+            }
+        )
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    return response()->json([
+        'message' => 'Demandes récupérées avec succès.',
+        'demandes' => $demandes
+    ], 200);
+}
 }
