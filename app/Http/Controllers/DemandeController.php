@@ -124,5 +124,23 @@ public function updateStatut(Request $request, $id)
         'demande' => $demande
     ], 200);
 }
+public function show($id)
+{
+    // Rechercher la demande grâce à son identifiant
+    $demande = Demande::find($id);
+
+    // Vérifier si la demande existe
+    if (!$demande) {
+        return response()->json([
+            'message' => 'Demande introuvable.'
+        ], 404);
+    }
+
+    // Retourner les informations de la demande
+    return response()->json([
+        'message' => 'Demande récupérée avec succès.',
+        'demande' => $demande
+    ], 200);
+}
 
 }
